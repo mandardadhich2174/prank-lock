@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Security Lock Prank</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      background: #000;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    #clickScreen {
+      font-size: 1.4rem;
+      color: #8f8f8f;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: #ff4c4c;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+      color: #ddd;
+    }
+
+    .loader-bar {
+      width: 100%;
+      height: 10px;
+      background: #222;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      width: 0%;
+      height: 100%;
+      background: #ff4c4c;
+      transition: width 0.1s linear;
+    }
+
+    .small {
+      font-size: 0.8rem;
+      margin-top: 10px;
+      color: #aaa;
+    }
+
+    .emoji {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .success {
+      color: #2dff6c;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: none;
+      background: white;
+      color: black;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- FIRST screen -->
+  <div id="clickScreen">
+    🔒 <br><br>
+    Click anywhere to continue…
+  </div>
+
+  <!-- FAKE LOCK SCREEN -->
+  <div id="lockScreen" class="hidden">
+    <div class="title">DEVICE TEMPORARILY LOCKED</div>
+    <div class="subtitle">Analyzing system for suspicious activity…</div>
+
+    <div class="loader-bar">
+      <div class="loader-fill" id="loaderFill"></div>
+    </div>
+
+    <div class="small" id="statusText">Verifying system (0%)</div>
+  </div>
+
+  <!-- FINAL PRANK MESSAGE -->
+  <div id="prankScreen" class="hidden">
+    <div class="emoji">😂</div>
+    <div class="success">YOU GOT PRANKED!</div>
+    <div class="subtitle">Your device was never locked.<br>This prank was made by <b>Mandar</b>.</div>
+    <button onclick="location.reload()">Prank again</button>
+  </div>
+
+  <script>
+    const clickScreen = document.getElementById("clickScreen");
+    const lockScreen = document.getElementById("lockScreen");
+    const prankScreen = document.getElementById("prankScreen");
+    const loaderFill = document.getElementById("loaderFill");
+    const statusText = document.getElementById("statusText");
+
+    let started = false;
+
+    function goFullscreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+
+    function startLock() {
+      if (started) return;
+      started = true;
+
+      goFullscreen();
+
+      clickScreen.classList.add("hidden");
+      lockScreen.classList.remove("hidden");
+
+      let elapsed = 0;
+      let duration = 5000;
+      let interval = 100;
+
+      const timer = setInterval(() => {
+        elapsed += interval;
+        let percent = Math.round((elapsed / duration) * 100);
+
+        loaderFill.style.width = percent + "%";
+        statusText.textContent = `Verifying system (${percent}%)`;
+
+        if (elapsed >= duration) {
+          clearInterval(timer);
+          lockScreen.classList.add("hidden");
+          prankScreen.classList.remove("hidden");
+        }
+      }, interval);
+    }
+
+    document.addEventListener("click", startLock);
+    document.addEventListener("keydown", startLock);
+  </script>
+</body>
+</html>
